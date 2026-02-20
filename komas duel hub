@@ -1,0 +1,144 @@
+-- ============================================================
+-- KOMA'S DUEL v9.0 - TIKTOK 22s UI REPLICA
+-- ============================================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Koma's Duel | 22s UI",
+   LoadingTitle = "22s Bypass System",
+   LoadingSubtitle = "by Koma",
+   ConfigurationSaving = { Enabled = false }
+})
+
+-- Sötét téma beállítása, hogy hasonlítson a videóra
+Rayfield.Theme = "Dark" 
+
+-- --- VARIABLES ---
+local speedValue = 28
+local speedEnabled = false
+local autoSteal = false
+local stealReach = 35
+local spinBotActive = false
+local infJump = true
+
+-- --- TABS (Left Side) ---
+local Combat = Window:CreateTab("Combat", 4483362458)
+local Movement = Window:CreateTab("Movement", 4483362458)
+local Visuals = Window:CreateTab("Visuals", 4483362458)
+
+-- --- MOVEMENT SECTION (22s Style) ---
+Movement:CreateSection("Bypass Movement")
+
+Movement:CreateToggle({
+   Name = "Speed Bypass (V)",
+   CurrentValue = false,
+   Callback = function(Value) speedEnabled = Value end,
+})
+
+Movement:CreateSlider({
+   Name = "Speed Intensity",
+   Range = {1, 80},
+   Increment = 1,
+   CurrentValue = 28,
+   Callback = function(Value) speedValue = Value end,
+})
+
+-- --- COMBAT SECTION ---
+Combat:CreateSection("Main Features")
+
+Combat:CreateToggle({
+   Name = "Auto Steal Items",
+   CurrentValue = false,
+   Callback = function(Value) autoSteal = Value end,
+})
+
+Combat:CreateSlider({
+   Name = "Steal Distance",
+   Range = {10, 100},
+   Increment = 5,
+   CurrentValue = 35,
+   Callback = function(Value) stealReach = Value end,
+})
+
+Combat:CreateToggle({
+   Name = "Spinbot (N)",
+   CurrentValue = false,
+   Callback = function(Value) spinBotActive = Value end,
+})
+
+-- --- VISUALS ---
+Visuals:CreateSection("Environment")
+
+Visuals:CreateSlider({
+   Name = "Field of View",
+   Range = {70, 120},
+   Increment = 1,
+   CurrentValue = 90,
+   Callback = function(Value) workspace.CurrentCamera.FieldOfView = Value end,
+})
+
+-- --- BYPASS LOGIC (Heartbeat) ---
+game:GetService("RunService").Heartbeat:Connect(function()
+    if speedEnabled then
+        pcall(function()
+            local char = game.Players.LocalPlayer.Character
+            local root = char.HumanoidRootPart
+            local hum = char.Humanoid
+            if hum.MoveDirection.Magnitude > 0 then
+                root.CFrame = root.CFrame + (hum.MoveDirection * (speedValue / 45))
+            end
+        end)
+    end
+end)
+
+-- --- AUTO STEAL LOOP ---
+task.spawn(function()
+    while true do
+        if autoSteal then
+            pcall(function()
+                for _, v in pairs(game.Workspace:GetChildren()) do
+                    local cd = v:FindFirstChildOfClass("ClickDetector") or (v:FindFirstChild("Handle") and v.Handle:FindFirstChildOfClass("ClickDetector"))
+                    if cd then
+                        local dist = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - (v:IsA("Model") and v:GetModelCFrame().Position or v.Position)).Magnitude
+                        if dist < stealReach then fireclickdetector(cd) end
+                    end
+                end
+            end)
+        end
+        task.wait(0.05)
+    end
+end)
+
+-- --- SPINBOT LOOP ---
+task.spawn(function()
+    while true do
+        if spinBotActive then
+            pcall(function()
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame *= CFrame.Angles(0, math.rad(50), 0)
+            end)
+        end
+        task.wait()
+    end
+end)
+
+-- --- KEYBINDS (V & N) ---
+game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.V then
+        speedEnabled = not speedEnabled
+        Rayfield:Notify({Title = "Koma's Duel", Content = "Speed: " .. tostring(speedEnabled)})
+    elseif input.KeyCode == Enum.KeyCode.N then
+        spinBotActive = not spinBotActive
+        Rayfield:Notify({Title = "Koma's Duel", Content = "Spinbot: " .. tostring(spinBotActive)})
+    end
+end)
+
+-- --- INF JUMP ---
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJump then
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(0, 42, 0)
+        end)
+    end
+end)
